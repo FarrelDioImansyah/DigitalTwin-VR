@@ -11,15 +11,16 @@
     <div id="unity-container" class="unity-desktop">
       <canvas id="unity-canvas" width=960 height=600 tabindex="-1"></canvas>
       <div id="unity-loading-bar">
+        <div id="unity-logo"></div>
         <div id="unity-progress-bar-empty">
           <div id="unity-progress-bar-full"></div>
         </div>
       </div>
       <div id="unity-warning"> </div>
       <div id="unity-footer">
-        <button id="entervr" type="button" disabled>VR</button>
-        <button id="enterar" type="button" disabled>AR</button>
+        <div id="unity-webgl-logo"></div>
         <div id="unity-fullscreen-button"></div>
+        <div id="unity-build-title">Smart Lighting</div>
       </div>
     </div>
     <script>
@@ -30,9 +31,6 @@
       var progressBarFull = document.querySelector("#unity-progress-bar-full");
       var fullscreenButton = document.querySelector("#unity-fullscreen-button");
       var warningBanner = document.querySelector("#unity-warning");
-      var enterVRButton = document.querySelector("#entervr");
-      var enterARButton = document.querySelector("#enterar");
-      var unityInstance = null;
 
       // Shows a temporary message banner/ribbon for a few seconds, or
       // a permanent error message on top of the canvas if type=='error'.
@@ -59,11 +57,11 @@
       }
 
       var buildUrl = "Build";
-      var loaderUrl = buildUrl + "/Buildv3.loader.js";
+      var loaderUrl = buildUrl + "/buildv2.loader.js";
       var config = {
-        dataUrl: buildUrl + "/Buildv3.data.gz",
-        frameworkUrl: buildUrl + "/Buildv3.framework.js.gz",
-        codeUrl: buildUrl + "/Buildv3.wasm.gz",
+        dataUrl: buildUrl + "/buildv2.data.gz",
+        frameworkUrl: buildUrl + "/buildv2.framework.js.gz",
+        codeUrl: buildUrl + "/buildv2.wasm.gz",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "DefaultCompany",
         productName: "Smart Lighting",
@@ -103,9 +101,10 @@
 
 
       } else {
-        // Desktop style: Fill the browser viewport.
-        canvas.style.width = "100%";
-        canvas.style.height = "100%";
+        // Desktop style: Render the game canvas in a window that can be maximized to fullscreen:
+
+        canvas.style.width = "960px";
+        canvas.style.height = "600px";
       }
 
       loadingBar.style.display = "block";
@@ -115,36 +114,17 @@
       script.onload = () => {
         createUnityInstance(canvas, config, (progress) => {
           progressBarFull.style.width = 100 * progress + "%";
-        }).then((instance) => {
-          unityInstance = instance;
-          loadingBar.style.display = "none";
-          fullscreenButton.onclick = () => {
-            unityInstance.SetFullscreen(1);
-          };
-        }).catch((message) => {
-          alert(message);
-        });
-      };
-      script.onerror = () => {
-        loadingBar.style.display = "none";
-        unityShowBanner("Gagal memuat Build/Buildv3.loader.js.", "error");
-      };
+              }).then((unityInstance) => {
+                loadingBar.style.display = "none";
+                fullscreenButton.onclick = () => {
+                  unityInstance.SetFullscreen(1);
+                };
+              }).catch((message) => {
+                alert(message);
+              });
+            };
 
       document.body.appendChild(script);
-
-      document.addEventListener('onARSupportedCheck', (event) => {
-        enterARButton.disabled = !event.detail.supported;
-      }, false);
-      document.addEventListener('onVRSupportedCheck', (event) => {
-        enterVRButton.disabled = !event.detail.supported;
-      }, false);
-
-      enterARButton.addEventListener('click', () => {
-        unityInstance.Module.WebXR.toggleAR();
-      }, false);
-      enterVRButton.addEventListener('click', () => {
-        unityInstance.Module.WebXR.toggleVR();
-      }, false);
 
     </script>
   </body>
