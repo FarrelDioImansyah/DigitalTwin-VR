@@ -17,6 +17,8 @@
       </div>
       <div id="unity-warning"> </div>
       <div id="unity-footer">
+        <button id="entervr" type="button" disabled>VR</button>
+        <button id="enterar" type="button" disabled>AR</button>
         <div id="unity-fullscreen-button"></div>
       </div>
     </div>
@@ -28,6 +30,9 @@
       var progressBarFull = document.querySelector("#unity-progress-bar-full");
       var fullscreenButton = document.querySelector("#unity-fullscreen-button");
       var warningBanner = document.querySelector("#unity-warning");
+      var enterVRButton = document.querySelector("#entervr");
+      var enterARButton = document.querySelector("#enterar");
+      var unityInstance = null;
 
       // Shows a temporary message banner/ribbon for a few seconds, or
       // a permanent error message on top of the canvas if type=='error'.
@@ -54,11 +59,11 @@
       }
 
       var buildUrl = "Build";
-      var loaderUrl = buildUrl + "/buildv2.loader.js";
+      var loaderUrl = buildUrl + "/Buildv3.loader.js";
       var config = {
-        dataUrl: buildUrl + "/buildv2.data.gz",
-        frameworkUrl: buildUrl + "/buildv2.framework.js.gz",
-        codeUrl: buildUrl + "/buildv2.wasm.gz",
+        dataUrl: buildUrl + "/Buildv3.data.gz",
+        frameworkUrl: buildUrl + "/Buildv3.framework.js.gz",
+        codeUrl: buildUrl + "/Buildv3.wasm.gz",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "DefaultCompany",
         productName: "Smart Lighting",
@@ -110,17 +115,36 @@
       script.onload = () => {
         createUnityInstance(canvas, config, (progress) => {
           progressBarFull.style.width = 100 * progress + "%";
-              }).then((unityInstance) => {
-                loadingBar.style.display = "none";
-                fullscreenButton.onclick = () => {
-                  unityInstance.SetFullscreen(1);
-                };
-              }).catch((message) => {
-                alert(message);
-              });
-            };
+        }).then((instance) => {
+          unityInstance = instance;
+          loadingBar.style.display = "none";
+          fullscreenButton.onclick = () => {
+            unityInstance.SetFullscreen(1);
+          };
+        }).catch((message) => {
+          alert(message);
+        });
+      };
+      script.onerror = () => {
+        loadingBar.style.display = "none";
+        unityShowBanner("Gagal memuat Build/Buildv3.loader.js.", "error");
+      };
 
       document.body.appendChild(script);
+
+      document.addEventListener('onARSupportedCheck', (event) => {
+        enterARButton.disabled = !event.detail.supported;
+      }, false);
+      document.addEventListener('onVRSupportedCheck', (event) => {
+        enterVRButton.disabled = !event.detail.supported;
+      }, false);
+
+      enterARButton.addEventListener('click', () => {
+        unityInstance.Module.WebXR.toggleAR();
+      }, false);
+      enterVRButton.addEventListener('click', () => {
+        unityInstance.Module.WebXR.toggleVR();
+      }, false);
 
     </script>
   </body>
